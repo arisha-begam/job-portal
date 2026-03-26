@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoltHire — Job Portal (HTML Preview)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --black:#000000;--red:#FF0000;--red-dim:rgba(255,0,0,0.1);--red-mid:rgba(255,0,0,0.4);
+  --white:#FFFFFF;--w10:rgba(255,255,255,0.07);--w20:rgba(255,255,255,0.14);--w50:rgba(255,255,255,0.5);
+  --border:rgba(255,255,255,0.11);--brd-red:rgba(255,0,0,0.45);
+}
+html,body{height:100vh;width:100vw;overflow:hidden;background:var(--black);color:var(--white);
+  font-family:'Barlow',sans-serif;cursor:none;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(255,255,255,0.013) 39px,rgba(255,255,255,0.013) 40px),
+  repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(255,255,255,0.013) 39px,rgba(255,255,255,0.013) 40px);}
+/* SHELL */
+#shell{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+/* PAGES */
+.page{display:none;flex:1;overflow:hidden;}
+.page.active{display:flex;flex-direction:column;animation:pIn 0.35s ease;}
+@keyframes pIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+/* NAV */
+header{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
+  padding:0 36px;height:58px;background:var(--black);border-bottom:1px solid var(--border);
+  position:relative;z-index:100;}
+header::after{content:'';position:absolute;bottom:-1px;left:0;height:2px;background:var(--red);
+  width:50px;animation:hline 7s ease-in-out infinite alternate;}
+@keyframes hline{to{width:100%;}}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:3px;color:var(--white);text-decoration:none;cursor:pointer;}
+.logo span{color:var(--red);}
+nav{display:flex;align-items:center;gap:2px;}
+nav a{font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:600;letter-spacing:1.5px;
+  text-transform:uppercase;text-decoration:none;color:var(--w50);padding:6px 14px;
+  border:1px solid transparent;transition:all 0.2s;position:relative;cursor:pointer;}
+nav a::after{content:'';position:absolute;bottom:-1px;left:50%;right:50%;height:2px;background:var(--red);transition:all 0.2s;}
+nav a:hover{color:var(--white);border-color:var(--border);}
+nav a:hover::after,nav a.active::after{left:0;right:0;}
+nav a.active{color:var(--red);border-color:var(--brd-red);}
+.nav-cta{background:var(--red)!important;color:var(--white)!important;border-color:var(--red)!important;margin-left:8px;}
+.nav-cta:hover{background:#cc0000!important;}
+.nav-cta::after{display:none!important;}
+/* SHARED */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 26px;
+  font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;text-decoration:none;border:2px solid;cursor:pointer;transition:all 0.2s;}
+.btn-red{background:var(--red);border-color:var(--red);color:var(--white);}
+.btn-red:hover{background:transparent;color:var(--red);}
+.btn-white{background:transparent;border-color:var(--white);color:var(--white);}
+.btn-white:hover{background:var(--white);color:var(--black);}
+.btn-sm{padding:7px 14px;font-size:0.7rem;}
+.field{width:100%;padding:9px 13px;background:var(--w10);border:1px solid var(--border);
+  color:var(--white);font-family:'Barlow',sans-serif;font-size:0.85rem;outline:none;transition:all 0.2s;
+  appearance:none;-webkit-appearance:none;}
+.field:focus{border-color:var(--red);background:var(--red-dim);}
+.field::placeholder{color:var(--w50);}
+.field.valid{border-color:#00ff88!important;}
+.field.invalid{border-color:var(--red)!important;}
+select.field option{background:#111;color:#fff;}
+label.lbl{display:block;font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--w50);margin-bottom:5px;}
+.tag{display:inline-block;padding:2px 8px;font-family:'Barlow Condensed',sans-serif;
+  font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.tag-red{border:1px solid var(--red);color:var(--red);background:var(--red-dim);}
+.tag-white{border:1px solid var(--border);color:var(--w50);}
+.input-wrap{position:relative;}
+.input-wrap .vi{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:0.78rem;display:none;}
+.input-wrap .vi.show{display:block;}
+.input-wrap .vi.ok{color:#00ff88;}
+.input-wrap .vi.err{color:var(--red);}
+#toast{position:fixed;bottom:22px;right:22px;z-index:9999;padding:13px 22px;
+  background:var(--black);border:1px solid var(--red);color:var(--white);font-size:0.83rem;
+  transform:translateX(120%);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);max-width:300px;}
+#toast.show{transform:translateX(0);}
+#toast.success{border-color:#00ff88;color:#00ff88;}
+.cursor{position:fixed;z-index:9999;pointer-events:none;width:9px;height:9px;background:var(--red);border-radius:50%;transform:translate(-50%,-50%);transition:transform 0.1s;}
+.cring{position:fixed;z-index:9998;pointer-events:none;width:30px;height:30px;border:1px solid rgba(255,0,0,0.45);border-radius:50%;transform:translate(-50%,-50%);transition:all 0.16s ease;}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--red);}
+
+/* ═══ HOME ═══ */
+.home-wrap{display:flex;height:100%;overflow:hidden;}
+.home-left{width:50%;display:flex;flex-direction:column;justify-content:center;padding:0 52px 0 42px;border-right:1px solid var(--border);position:relative;}
+.home-left::before{content:'VOLTHIRE';position:absolute;top:50%;left:-28px;transform:translateY(-50%) rotate(-90deg);font-family:'Bebas Neue',sans-serif;font-size:6.5rem;color:rgba(255,0,0,0.025);letter-spacing:10px;pointer-events:none;white-space:nowrap;}
+.eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--red);display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+.eyebrow::before{content:'';display:block;width:28px;height:2px;background:var(--red);}
+.home-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.6rem,5vw,4.6rem);line-height:0.92;letter-spacing:2px;color:var(--white);margin-bottom:20px;}
+.home-title .r{color:var(--red);}
+.home-sub{font-size:0.86rem;line-height:1.7;color:var(--w50);max-width:380px;margin-bottom:28px;}
+.cta-group{display:flex;flex-direction:column;gap:11px;max-width:320px;}
+.cta-btn{width:100%;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;font-family:'Barlow Condensed',sans-serif;font-size:0.86rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-decoration:none;border:2px solid;cursor:pointer;transition:all 0.25s;background:transparent;position:relative;overflow:hidden;}
+.cta-btn::before{content:'';position:absolute;inset:0;transform:translateX(-101%);transition:transform 0.3s ease;z-index:0;}
+.cta-btn:hover::before{transform:translateX(0);}
+.cta-btn>*{position:relative;z-index:1;}
+.cta-btn .arr{transition:transform 0.2s;}
+.cta-btn:hover .arr{transform:translateX(5px);}
+.cta-rec{border-color:var(--red);color:var(--white);}
+.cta-rec::before{background:var(--red);}
+.cta-seek{border-color:var(--white);color:var(--white);}
+.cta-seek::before{background:var(--white);}
+.cta-seek:hover{color:var(--black);}
+.home-right{width:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px;gap:16px;position:relative;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);width:100%;max-width:400px;}
+.stat-cell{background:var(--black);padding:20px 22px;display:flex;flex-direction:column;gap:4px;transition:background 0.2s;}
+.stat-cell:hover{background:var(--red-dim);}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;line-height:1;color:var(--red);}
+.stat-lbl{font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--w50);}
+.ticker-wrap{width:100%;max-width:400px;border:1px solid var(--border);overflow:hidden;padding:9px 0;}
+.ticker{display:flex;gap:30px;animation:tscroll 22s linear infinite;white-space:nowrap;}
+.ticker-item{display:flex;align-items:center;gap:7px;font-family:'Barlow Condensed',sans-serif;font-size:0.66rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--w50);flex-shrink:0;}
+.tdot{width:5px;height:5px;background:var(--red);border-radius:50%;animation:tpulse 1s infinite;}
+@keyframes tscroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+@keyframes tpulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.qsearch{display:flex;width:100%;max-width:400px;}
+.qsearch input{flex:1;padding:10px 13px;background:var(--w10);border:1px solid var(--border);border-right:none;color:var(--white);font-family:'Barlow',sans-serif;font-size:0.82rem;outline:none;transition:border-color 0.2s;}
+.qsearch input:focus{border-color:var(--red);}
+.qsearch input::placeholder{color:var(--w50);}
+.qsearch button{padding:10px 16px;background:var(--red);border:1px solid var(--red);color:var(--white);font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:background 0.2s;}
+.qsearch button:hover{background:#cc0000;}
+.scanline{position:absolute;right:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,var(--red),transparent);animation:scanv 4s ease-in-out infinite alternate;opacity:0.22;}
+@keyframes scanv{from{top:0;bottom:80%;}to{top:80%;bottom:0;}}
+
+/* ═══ JOBS ═══ */
+.jobs-wrap{display:flex;height:100%;overflow:hidden;}
+.fsidebar{width:25%;flex-shrink:0;border-right:1px solid var(--border);padding:20px 16px;display:flex;flex-direction:column;gap:16px;overflow:hidden;background:rgba(255,255,255,0.015);}
+.stitle{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:3px;color:var(--white);display:flex;align-items:center;gap:10px;}
+.stitle::after{content:'';flex:1;height:1px;background:var(--border);}
+.fgroup{display:flex;flex-direction:column;gap:6px;}
+.fsel{width:100%;padding:8px 11px;background:var(--w10);border:1px solid var(--border);color:var(--white);font-family:'Barlow',sans-serif;font-size:0.78rem;outline:none;transition:border-color 0.2s;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5' viewBox='0 0 9 5'%3E%3Cpath d='M0 0l4.5 5 4.5-5z' fill='%23FF0000'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;}
+.fsel:focus{border-color:var(--red);}
+.fsel option{background:#0a0a0a;}
+.tchecks{display:flex;flex-direction:column;gap:5px;}
+.tcheck{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.tcheck input{accent-color:var(--red);width:13px;height:13px;cursor:pointer;}
+.tcheck span{font-size:0.78rem;color:var(--w50);transition:color 0.2s;}
+.tcheck:hover span{color:var(--white);}
+.rcount{font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;color:var(--w50);letter-spacing:1px;text-transform:uppercase;}
+.rcount span{color:var(--red);font-size:0.86rem;}
+.reset-btn{background:transparent;border:1px solid var(--border);color:var(--w50);font-family:'Barlow Condensed',sans-serif;font-size:0.63rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:6px 11px;cursor:pointer;transition:all 0.2s;width:100%;}
+.reset-btn:hover{border-color:var(--red);color:var(--red);}
+.jpanel{flex:1;display:flex;flex-direction:column;padding:16px 20px;gap:12px;overflow:hidden;}
+.jheader{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.jheader h2{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:3px;}
+.sort-sel{padding:6px 10px;background:var(--w10);border:1px solid var(--border);color:var(--white);font-family:'Barlow',sans-serif;font-size:0.72rem;outline:none;cursor:pointer;appearance:none;min-width:120px;}
+.cards-scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;}
+.job-card{background:var(--black);border:1px solid var(--border);padding:13px 16px;display:flex;align-items:center;gap:14px;transition:all 0.2s;cursor:pointer;position:relative;overflow:hidden;}
+.job-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red);transform:scaleY(0);transition:transform 0.2s;transform-origin:bottom;}
+.job-card:hover{border-color:var(--red-mid);background:var(--red-dim);}
+.job-card:hover::before{transform:scaleY(1);}
+.job-card.hidden{display:none!important;}
+.cicon{width:40px;height:40px;flex-shrink:0;background:var(--w10);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+.cbody{flex:1;min-width:0;}
+.ctitle{font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;color:var(--white);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ccomp{font-size:0.72rem;color:var(--w50);margin-bottom:5px;}
+.ctags{display:flex;gap:5px;flex-wrap:wrap;}
+.cright{text-align:right;flex-shrink:0;}
+.csalary{font-family:'Barlow Condensed',sans-serif;font-size:0.84rem;font-weight:700;color:var(--red);margin-bottom:5px;}
+.cloc{font-size:0.65rem;color:var(--w50);margin-bottom:6px;}
+.abtn{padding:5px 11px;background:transparent;border:1px solid var(--border);color:var(--w50);font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+.abtn:hover{border-color:var(--red);color:var(--red);background:var(--red-dim);}
+.no-res{display:none;text-align:center;padding:36px;font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--w50);letter-spacing:3px;}
+
+/* ═══ POST JOB ═══ */
+.post-wrap{display:flex;height:100%;overflow:hidden;}
+.post-fp{flex:1;padding:22px 28px;display:flex;flex-direction:column;gap:16px;overflow:hidden;}
+.post-pp{width:260px;flex-shrink:0;border-left:1px solid var(--border);padding:20px;display:flex;flex-direction:column;gap:14px;background:rgba(255,255,255,0.015);}
+.post-title{font-family:'Bebas Neue',sans-serif;font-size:1.25rem;letter-spacing:3px;}
+.post-sub{font-size:0.78rem;color:var(--w50);margin-top:-12px;}
+.step-bar{display:flex;align-items:center;width:100%;}
+.sdot{width:28px;height:28px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;color:var(--w50);cursor:pointer;transition:all 0.2s;flex-shrink:0;}
+.sdot.active{border-color:var(--red);color:var(--red);background:var(--red-dim);}
+.sdot.done{border-color:#00ff88;color:#00ff88;}
+.sline{flex:1;height:1px;background:var(--border);}
+.fstep{display:none;flex-direction:column;gap:12px;flex:1;overflow:hidden;}
+.fstep.active{display:flex;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fnav{display:flex;justify-content:space-between;margin-top:auto;flex-shrink:0;}
+textarea.field{resize:none;font-size:0.8rem;}
+.back-btn{padding:7px 14px;background:transparent;border:1px solid var(--border);color:var(--w50);font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+.back-btn:hover{border-color:var(--red);color:var(--red);}
+.prev-lbl{font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--w50);}
+.prev-card{border:1px solid var(--border);padding:14px;display:flex;flex-direction:column;gap:10px;}
+.prev-icon-row{display:flex;align-items:center;gap:10px;}
+.prev-icon{width:36px;height:36px;background:var(--w10);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.pv-title{font-family:'Barlow Condensed',sans-serif;font-size:0.88rem;font-weight:700;color:var(--white);min-height:1.1em;}
+.pv-company{font-size:0.68rem;color:var(--w50);}
+.pv-meta{display:flex;gap:5px;flex-wrap:wrap;}
+.tip-box{border:1px solid var(--border);padding:12px;font-size:0.71rem;color:var(--w50);line-height:1.5;margin-top:auto;}
+.tip-box strong{color:var(--red);display:block;margin-bottom:4px;font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;letter-spacing:1px;text-transform:uppercase;}
+.success-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:var(--black);z-index:50;display:none;}
+.success-overlay.show{display:flex;}
+
+/* ═══ LOGIN ═══ */
+.auth-wrap{display:flex;height:100%;overflow:hidden;}
+.auth-half{flex:1;padding:28px 36px;display:flex;flex-direction:column;gap:16px;justify-content:center;overflow:hidden;}
+.auth-half:first-child{border-right:1px solid var(--border);background:rgba(255,0,0,0.013);}
+.auth-title{font-family:'Bebas Neue',sans-serif;font-size:1.75rem;letter-spacing:3px;}
+.auth-sub{font-size:0.78rem;color:var(--w50);margin-top:-12px;}
+.auth-form{display:flex;flex-direction:column;gap:12px;}
+.divider{display:flex;align-items:center;gap:10px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.divider span{font-size:0.65rem;color:var(--w50);font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase;}
+.strength-wrap{height:3px;background:rgba(255,255,255,0.07);margin-top:-8px;}
+.strength-bar{height:100%;width:0;transition:all 0.35s;background:var(--red);}
+.strength-txt{font-size:0.63rem;color:var(--w50);margin-top:3px;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;}
+.social-row{display:flex;gap:8px;}
+.social-btn{flex:1;padding:8px;background:transparent;border:1px solid var(--border);color:var(--w50);font-family:'Barlow Condensed',sans-serif;font-size:0.66rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:5px;}
+.social-btn:hover{border-color:var(--red);color:var(--red);}
+
+/* ═══ ABOUT ═══ */
+.about-wrap{display:flex;height:100%;overflow:hidden;}
+.about-left{flex:1;padding:26px 30px;display:flex;flex-direction:column;gap:18px;overflow:hidden;}
+.about-right{width:290px;flex-shrink:0;border-left:1px solid var(--border);padding:22px;display:flex;flex-direction:column;gap:13px;overflow:hidden;}
+.a-eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:0.66rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--red);display:flex;align-items:center;gap:10px;}
+.a-eyebrow::before{content:'';display:block;width:26px;height:2px;background:var(--red);}
+.a-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.9rem,3.2vw,3rem);line-height:0.95;letter-spacing:2px;color:var(--white);}
+.a-title .r{color:var(--red);}
+.a-desc{font-size:0.82rem;line-height:1.7;color:var(--w50);max-width:540px;}
+.tab-header{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;}
+.tab-btn{padding:9px 18px;background:transparent;border:none;color:var(--w50);font-family:'Barlow Condensed',sans-serif;font-size:0.73rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.tab-btn:hover{color:var(--white);}
+.tab-btn.active{color:var(--red);border-bottom-color:var(--red);}
+.tab-panels{flex:1;overflow:hidden;position:relative;}
+.tab-panel{display:none;height:100%;flex-direction:column;gap:13px;padding-top:16px;}
+.tab-panel.active{display:flex;}
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.skill-pill{padding:8px 13px;border:1px solid var(--border);display:flex;align-items:center;gap:8px;font-size:0.76rem;color:var(--w50);transition:all 0.2s;cursor:default;}
+.skill-pill:hover{border-color:var(--red);color:var(--white);background:var(--red-dim);}
+.skill-pill::before{content:'▸';color:var(--red);font-size:0.62rem;}
+.stack-row{display:flex;flex-direction:column;gap:8px;}
+.stack-item{display:flex;align-items:center;gap:11px;}
+.sbar-wrap{flex:1;height:4px;background:rgba(255,255,255,0.06);}
+.sbar{height:100%;background:var(--red);}
+.slbl{font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;width:95px;color:var(--w50);}
+.spct{font-family:'Bebas Neue',sans-serif;font-size:0.82rem;color:var(--red);width:34px;text-align:right;}
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);}
+.mc{background:var(--black);padding:16px;text-align:center;transition:background 0.2s;}
+.mc:hover{background:var(--red-dim);}
+.mc-num{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;color:var(--red);}
+.mc-lbl{font-family:'Barlow Condensed',sans-serif;font-size:0.6rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--w50);}
+.contact-title{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:3px;}
+.contact-sub{font-size:0.73rem;color:var(--w50);margin-top:-10px;}
+.cf{display:flex;flex-direction:column;gap:9px;flex:1;}
+.send-btn{width:100%;padding:10px;background:var(--red);border:none;color:var(--white);font-family:'Barlow Condensed',sans-serif;font-size:0.76rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:background 0.2s;margin-top:auto;}
+.send-btn:hover{background:#cc0000;}
+.tech-row{display:flex;gap:5px;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div class="cursor" id="cur"></div>
+<div class="cring" id="cring"></div>
+<div id="toast"></div>
+<div id="shell">
+
+<!-- NAV (shared) -->
+<header>
+  <div class="logo" onclick="goPage('home')">Volt<span>Hire</span></div>
+  <nav>
+    <a id="nav-home" class="active" onclick="goPage('home')">Home</a>
+    <a id="nav-jobs" onclick="goPage('jobs')">Find Jobs</a>
+    <a id="nav-post" onclick="goPage('post')">Post a Job</a>
+    <a id="nav-about" onclick="goPage('about')">About</a>
+    <a id="nav-login" class="nav-cta" onclick="goPage('login')">Login</a>
+  </nav>
+</header>
+
+<!-- ══ PAGE: HOME ══ -->
+<div class="page active" id="page-home">
+<div class="home-wrap">
+  <div class="home-left">
+    <div class="eyebrow">Next-Gen Hiring Platform</div>
+    <h1 class="home-title">Find Your<br>Next <span class="r">Move.</span><br>Make It<br>Count.</h1>
+    <p class="home-sub">VoltHire connects ambitious talent with companies that move fast. Zero noise — just the right fit.</p>
+    <div class="cta-group">
+      <div class="cta-btn cta-rec" onclick="goPage('post')"><span>I Am a Recruiter</span><span class="arr">→</span></div>
+      <div class="cta-btn cta-seek" onclick="goPage('jobs')"><span>I Am a Job Seeker</span><span class="arr">→</span></div>
+    </div>
+  </div>
+  <div class="home-right">
+    <div class="scanline"></div>
+    <div class="qsearch">
+      <input type="text" placeholder="Search jobs, roles, companies…" onkeydown="if(event.key==='Enter')goPage('jobs')" />
+      <button onclick="goPage('jobs')">Search →</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-cell"><div class="stat-num">14K+</div><div class="stat-lbl">Live Positions</div></div>
+      <div class="stat-cell"><div class="stat-num">4,200</div><div class="stat-lbl">Companies</div></div>
+      <div class="stat-cell"><div class="stat-num">98%</div><div class="stat-lbl">Placement Rate</div></div>
+      <div class="stat-cell"><div class="stat-num">180+</div><div class="stat-lbl">Countries</div></div>
+    </div>
+    <div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
+  </div>
+</div>
+</div>
+
+<!-- ══ PAGE: JOBS ══ -->
+<div class="page" id="page-jobs">
+<div class="jobs-wrap">
+  <aside class="fsidebar">
+    <div class="stitle">Filters</div>
+    <div class="fgroup"><label class="lbl">Location</label>
+      <select class="fsel" id="f-loc">
+        <option value="all">All Locations</option>
+        <option value="London">London</option><option value="New York">New York</option>
+        <option value="Tokyo">Tokyo</option><option value="Bangalore">Bangalore</option>
+        <option value="Dubai">Dubai</option><option value="Remote">Remote</option>
+        <option value="Berlin">Berlin</option><option value="Paris">Paris</option>
+        <option value="Sydney">Sydney</option><option value="Mumbai">Mumbai</option>
+      </select>
+    </div>
+    <div class="fgroup"><label class="lbl">Job Type</label>
+      <div class="tchecks">
+        <label class="tcheck"><input type="checkbox" value="Full-time" checked class="tcb"><span>Full-time</span></label>
+        <label class="tcheck"><input type="checkbox" value="Remote" checked class="tcb"><span>Remote</span></label>
+        <label class="tcheck"><input type="checkbox" value="Freelance" checked class="tcb"><span>Freelance</span></label>
+        <label class="tcheck"><input type="checkbox" value="Internship" checked class="tcb"><span>Internship</span></label>
+        <label class="tcheck"><input type="checkbox" value="Contract" checked class="tcb"><span>Contract</span></label>
+      </div>
+    </div>
+    <div class="fgroup"><label class="lbl">Keyword</label>
+      <input class="field" id="f-kw" type="text" placeholder="e.g. React, Python…" style="font-size:0.78rem;padding:8px 11px;" />
+    </div>
+    <div class="rcount">Showing <span id="cnt">0</span> results</div>
+    <button class="reset-btn" id="reset-btn">✕ Reset Filters</button>
+  </aside>
+  <div class="jpanel">
+    <div class="jheader">
+      <h2>Open Positions</h2>
+      <select class="sort-sel"><option>Most Relevant</option><option>Newest First</option><option>Highest Salary</option></select>
+    </div>
+    <div class="cards-scroll" id="cards-container">
+      <!-- Cards injected by JS -->
+      <div class="no-res" id="no-res">No jobs match your filters.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ PAGE: POST JOB ══ -->
+<div class="page" id="page-post">
+<div class="success-overlay" id="post-success">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:4rem;color:var(--red);letter-spacing:5px;text-align:center;line-height:1;">JOB<br>PUBLISHED</div>
+  <div style="font-size:0.84rem;color:var(--w50);">Your listing is now live on the jobs page.</div>
+  <div style="display:flex;gap:12px;">
+    <button class="btn btn-red" onclick="goPage('jobs')">View on Jobs Page →</button>
+    <button class="btn btn-white" onclick="resetPostForm()">Post Another</button>
+  </div>
+</div>
+<div class="post-wrap">
+  <div class="post-fp">
+    <div><div class="post-title">Post a Job</div><div class="post-sub">Complete 3 steps to publish your listing instantly.</div></div>
+    <div class="step-bar">
+      <div class="sdot active" id="sd1" onclick="goStep(1)">1</div><div class="sline"></div>
+      <div class="sdot" id="sd2" onclick="goStep(2)">2</div><div class="sline"></div>
+      <div class="sdot" id="sd3" onclick="goStep(3)">3</div>
+    </div>
+    <!-- Step 1 -->
+    <div class="fstep active" id="fs1">
+      <div class="frow">
+        <div><label class="lbl">Company Name *</label><input class="field" id="p-company" placeholder="e.g. Acme Corp" oninput="updatePreview()" onblur="validateReq(this,'vi-cn')" /></div>
+        <div><label class="lbl">Company Website</label><input class="field" placeholder="https://…" /></div>
+      </div>
+      <div class="frow">
+        <div><label class="lbl">Industry</label><select class="field"><option>Technology</option><option>Finance</option><option>Healthcare</option><option>Education</option></select></div>
+        <div><label class="lbl">Company Size</label><select class="field"><option>1–10</option><option>11–50</option><option>51–200</option><option>200+</option></select></div>
+      </div>
+      <div><label class="lbl">Company Description</label><textarea class="field" rows="3" placeholder="What does your company do?"></textarea></div>
+      <div class="fnav"><span></span><button class="btn btn-red btn-sm" onclick="goStep(2)">Next: Job Info →</button></div>
+    </div>
+    <!-- Step 2 -->
+    <div class="fstep" id="fs2">
+      <div class="frow">
+        <div><label class="lbl">Job Title *</label><input class="field" id="p-title" placeholder="e.g. Senior React Developer" oninput="updatePreview()" onblur="validateReq(this,'vi-jt')" /></div>
+        <div><label class="lbl">Location *</label>
+          <select class="field" id="p-location" onchange="updatePreview()">
+            <option value="">Select</option><option>London</option><option>New York</option><option>Tokyo</option>
+            <option>Bangalore</option><option>Dubai</option><option>Remote</option><option>Berlin</option>
+            <option>Paris</option><option>Sydney</option><option>Mumbai</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow">
+        <div><label class="lbl">Job Type</label><select class="field" id="p-type" onchange="updatePreview()"><option>Full-time</option><option>Remote</option><option>Freelance</option><option>Internship</option><option>Contract</option></select></div>
+        <div><label class="lbl">Salary *</label><input class="field" id="p-salary" placeholder="e.g. $80K–100K" onblur="validateReq(this,'vi-sal')" /></div>
+      </div>
+      <div><label class="lbl">Job Description</label><textarea class="field" rows="3" placeholder="Role responsibilities, team culture…"></textarea></div>
+      <div class="fnav"><button class="back-btn" onclick="goStep(1)">← Back</button><button class="btn btn-red btn-sm" onclick="goStep(3)">Next: Requirements →</button></div>
+    </div>
+    <!-- Step 3 -->
+    <div class="fstep" id="fs3">
+      <div><label class="lbl">Requirements (comma separated)</label><input class="field" id="p-tags" placeholder="e.g. React, TypeScript, 3+ yrs" /></div>
+      <div class="frow">
+        <div><label class="lbl">Experience Level</label><select class="field"><option>Entry Level</option><option>Mid Level</option><option>Senior</option><option>Lead</option></select></div>
+        <div><label class="lbl">Deadline</label><input class="field" type="date" /></div>
+      </div>
+      <div><label class="lbl">Contact Email</label>
+        <div class="input-wrap"><input class="field" type="email" id="p-email" placeholder="hr@company.com" onblur="validateEmail(this,'vi-em')" /><span class="vi" id="vi-em"></span></div>
+      </div>
+      <div class="fnav"><button class="back-btn" onclick="goStep(2)">← Back</button><button class="btn btn-red" onclick="submitJob()">✦ Publish Job Listing</button></div>
+    </div>
+  </div>
+  <!-- Live Preview -->
+  <div class="post-pp">
+    <div class="prev-lbl">Live Preview</div>
+    <div class="prev-card">
+      <div class="prev-icon-row"><div class="prev-icon">⚡</div><div><div class="pv-title" id="pv-title">Job Title</div><div class="pv-company" id="pv-company">Company Name</div></div></div>
+      <div class="pv-meta"><span class="tag tag-red" id="pv-type">Full-time</span><span class="tag tag-white" id="pv-loc">📍 Location</span></div>
+      <div style="font-size:0.68rem;color:var(--w50);">Posted just now · Active</div>
+    </div>
+    <div class="tip-box"><strong>💡 Pro Tips</strong>Clear titles get 3× more applicants. Salary ranges increase quality applications by 40%.</div>
+  </div>
+</div>
+</div>
+
+<!-- ══ PAGE: LOGIN ══ -->
+<div class="page" id="page-login">
+<div class="auth-wrap">
+  <div class="auth-half">
+    <div><div class="auth-title">Welcome Back</div><div class="auth-sub">Sign in to your VoltHire account.</div></div>
+    <div class="auth-form">
+      <div><label class="lbl">Email Address</label>
+        <div class="input-wrap"><input class="field" type="email" id="l-email" placeholder="you@example.com" onblur="validateEmail(this,'vi-le')" /><span class="vi" id="vi-le"></span></div>
+      </div>
+      <div><label class="lbl">Password</label>
+        <div class="input-wrap"><input class="field" type="password" id="l-pass" placeholder="••••••••" onblur="validateReq(this,'vi-lp')" /><span class="vi" id="vi-lp"></span></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <label style="display:flex;align-items:center;gap:7px;font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;color:var(--w50);cursor:pointer;"><input type="checkbox" style="accent-color:var(--red);"> Remember me</label>
+        <span style="font-size:0.7rem;color:var(--red);cursor:pointer;">Forgot password?</span>
+      </div>
+      <button class="btn btn-red" style="width:100%;justify-content:center;" onclick="showToast('Signing in…','info')">Sign In →</button>
+      <div class="divider"><span>or</span></div>
+      <div class="social-row">
+        <button class="social-btn">🌐 Google</button>
+        <button class="social-btn">🐙 GitHub</button>
+        <button class="social-btn">🔗 LinkedIn</button>
+      </div>
+    </div>
+  </div>
+  <div class="auth-half">
+    <div><div class="auth-title">Join VoltHire</div><div class="auth-sub">Create your free account in seconds.</div></div>
+    <div class="auth-form">
+      <div><label class="lbl">Full Name</label>
+        <div class="input-wrap"><input class="field" type="text" id="r-name" placeholder="Your full name" onblur="validateReq(this,'vi-rn')" /><span class="vi" id="vi-rn"></span></div>
+      </div>
+      <div><label class="lbl">Email Address</label>
+        <div class="input-wrap"><input class="field" type="email" id="r-email" placeholder="you@example.com" onblur="validateEmail(this,'vi-re')" /><span class="vi" id="vi-re"></span></div>
+      </div>
+      <div><label class="lbl">Password</label>
+        <div class="input-wrap"><input class="field" type="password" id="r-pass" placeholder="Create a strong password" oninput="checkStrength(this.value)" onblur="validateReq(this,'vi-rp')" /><span class="vi" id="vi-rp"></span></div>
+        <div class="strength-wrap"><div class="strength-bar" id="sbar"></div></div>
+        <div class="strength-txt" id="stxt"></div>
+      </div>
+      <div><label class="lbl">Confirm Password</label>
+        <div class="input-wrap"><input class="field" type="password" id="r-confirm" placeholder="Re-enter password" onblur="checkMatch()" /><span class="vi" id="vi-rc"></span></div>
+      </div>
+      <button class="btn btn-white" style="width:100%;justify-content:center;" onclick="showToast('Account created! Welcome ✓','success')">Create Account →</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ PAGE: ABOUT ══ -->
+<div class="page" id="page-about">
+<div class="about-wrap">
+  <div class="about-left">
+    <div><div class="a-eyebrow">About This Project</div><h1 class="a-title">Built to Prove<br><span class="r">Full-Stack</span><br>Mastery.</h1></div>
+    <p class="a-desc">VoltHire is an academic web development project demonstrating a complete job portal — PHP sessions, client-side validation, live JS filtering, and a no-scroll single-screen UX. Every feature is production-quality.</p>
+    <div class="tab-header">
+      <button class="tab-btn active" onclick="openTab('skills',this)">Skills Assessed</button>
+      <button class="tab-btn" onclick="openTab('stack',this)">Tech Stack</button>
+      <button class="tab-btn" onclick="openTab('metrics',this)">Metrics</button>
+    </div>
+    <div class="tab-panels">
+      <div class="tab-panel active" id="tab-skills">
+        <div class="skills-grid">
+          <div class="skill-pill">Client-side Form Validation</div><div class="skill-pill">Dynamic JS Filtering</div>
+          <div class="skill-pill">PHP Session Management</div><div class="skill-pill">User Authentication</div>
+          <div class="skill-pill">Password Hashing (PHP)</div><div class="skill-pill">Responsive Fixed Layout</div>
+          <div class="skill-pill">CSS Animations & FX</div><div class="skill-pill">Real-time UI Feedback</div>
+          <div class="skill-pill">No-Scroll UX Architecture</div><div class="skill-pill">POST Form Handling</div>
+          <div class="skill-pill">Cross-page State (Session)</div><div class="skill-pill">Security Best Practices</div>
+        </div>
+      </div>
+      <div class="tab-panel" id="tab-stack">
+        <div class="stack-row">
+          <div class="stack-item"><div class="slbl">HTML5</div><div class="sbar-wrap"><div class="sbar" style="width:95%"></div></div><div class="spct">95</div></div>
+          <div class="stack-item"><div class="slbl">CSS3</div><div class="sbar-wrap"><div class="sbar" style="width:92%"></div></div><div class="spct">92</div></div>
+          <div class="stack-item"><div class="slbl">JavaScript</div><div class="sbar-wrap"><div class="sbar" style="width:88%"></div></div><div class="spct">88</div></div>
+          <div class="stack-item"><div class="slbl">PHP 8</div><div class="sbar-wrap"><div class="sbar" style="width:85%"></div></div><div class="spct">85</div></div>
+          <div class="stack-item"><div class="slbl">MySQL</div><div class="sbar-wrap"><div class="sbar" style="width:78%"></div></div><div class="spct">78</div></div>
+          <div class="stack-item"><div class="slbl">Session Auth</div><div class="sbar-wrap"><div class="sbar" style="width:90%"></div></div><div class="spct">90</div></div>
+        </div>
+      </div>
+      <div class="tab-panel" id="tab-metrics">
+        <div class="metrics-grid">
+          <div class="mc"><div class="mc-num">5</div><div class="mc-lbl">Pages Built</div></div>
+          <div class="mc"><div class="mc-num">12</div><div class="mc-lbl">Skills Shown</div></div>
+          <div class="mc"><div class="mc-num">0</div><div class="mc-lbl">Page Scrolls</div></div>
+          <div class="mc"><div class="mc-num">10+</div><div class="mc-lbl">Filter Options</div></div>
+          <div class="mc"><div class="mc-num">100%</div><div class="mc-lbl">PHP Native</div></div>
+          <div class="mc"><div class="mc-num">A+</div><div class="mc-lbl">Target Grade</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="about-right">
+    <div class="contact-title">Contact</div><div class="contact-sub">Questions about this project?</div>
+    <div class="cf">
+      <div><label class="lbl">Name</label>
+        <div class="input-wrap"><input class="field" id="c-name" type="text" placeholder="Your name" onblur="validateReq(this,'vi-cn2')" style="font-size:0.78rem;padding:8px 11px;" /><span class="vi" id="vi-cn2"></span></div>
+      </div>
+      <div><label class="lbl">Email</label>
+        <div class="input-wrap"><input class="field" id="c-email" type="email" placeholder="you@example.com" onblur="validateEmail(this,'vi-ce2')" style="font-size:0.78rem;padding:8px 11px;" /><span class="vi" id="vi-ce2"></span></div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <label class="lbl">Message</label>
+        <textarea class="field" style="flex:1;resize:none;font-size:0.78rem;padding:8px 11px;min-height:70px;" placeholder="Your message…"></textarea>
+      </div>
+      <button class="send-btn" onclick="showToast('Message sent! I\'ll reply soon ✓','success')">Send Message →</button>
+    </div>
+    <div class="tech-row">
+      <span class="tag tag-red">HTML5</span><span class="tag tag-white">PHP 8</span>
+      <span class="tag tag-red">MySQL</span><span class="tag tag-white">CSS3</span><span class="tag tag-red">JS ES6</span>
+    </div>
+  </div>
+</div>
+</div>
+
+</div><!-- end shell -->
+
+<script>
+// ── Cursor ──
+const cur=document.getElementById('cur'),cring=document.getElementById('cring');
+document.addEventListener('mousemove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';setTimeout(()=>{cring.style.left=e.clientX+'px';cring.style.top=e.clientY+'px';},55);});
+document.addEventListener('mouseover',e=>{if(e.target.matches('a,button,select,input,textarea,.job-card,.cta-btn,.stat-cell,.skill-pill,.mc,.tab-btn')){cur.style.transform='translate(-50%,-50%) scale(2.5)';cring.style.transform='translate(-50%,-50%) scale(1.5)';}},{passive:true});
+document.addEventListener('mouseout',e=>{if(e.target.matches('a,button,select,input,textarea,.job-card,.cta-btn,.stat-cell,.skill-pill,.mc,.tab-btn')){cur.style.transform='translate(-50%,-50%) scale(1)';cring.style.transform='translate(-50%,-50%) scale(1)';}},{passive:true});
+
+// ── Toast ──
+function showToast(msg,type='info'){const t=document.getElementById('toast');t.textContent=msg;t.className=type==='success'?'show success':'show';setTimeout(()=>{t.className='';},3500);}
+
+// ── Validation ──
+function validateEmail(input,iconId){applyVal(input,iconId,/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value));}
+function validateReq(input,iconId){applyVal(input,iconId,input.value.trim().length>0);}
+function applyVal(input,iconId,ok){input.classList.toggle('valid',ok);input.classList.toggle('invalid',!ok&&input.value.length>0);if(iconId){const ic=document.getElementById(iconId);if(ic){ic.textContent=ok?'✓':'✗';ic.className='vi show '+(ok?'ok':'err');}}}
+function checkMatch(){const p1=document.getElementById('r-pass'),p2=document.getElementById('r-confirm');applyVal(p2,'vi-rc',p1.value===p2.value&&p2.value.length>0);}
+function checkStrength(val){let s=0;if(val.length>=8)s++;if(/[A-Z]/.test(val))s++;if(/[0-9]/.test(val))s++;if(/[^A-Za-z0-9]/.test(val))s++;const bar=document.getElementById('sbar'),txt=document.getElementById('stxt'),pass=document.getElementById('r-pass');const cols=['#FF0000','#ff6600','#ffcc00','#00ff88'];const labs=['Weak','Fair','Good','Strong'];bar.style.width=(s*25)+'%';bar.style.background=cols[s-1]||'#ff0000';txt.textContent=s>0?labs[s-1]:'';txt.style.color=cols[s-1]||'var(--w50)';pass.style.borderColor=s===0?'var(--border)':cols[s-1];}
+
+// ── Page navigation ──
+const NAV_MAP={home:'nav-home',jobs:'nav-jobs',post:'nav-post',about:'nav-about',login:'nav-login'};
+function goPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  const navEl=document.getElementById(NAV_MAP[id]);
+  if(navEl)navEl.classList.add('active');
+}
+
+// ── Jobs data ──
+const JOBS=[
+  {icon:'💻',title:'Senior Frontend Developer',company:'Nexus Labs',location:'London',type:'Full-time',salary:'£80K–100K',tags:['React','TypeScript']},
+  {icon:'🚀',title:'DevOps Engineer',company:'CloudAxis',location:'Remote',type:'Remote',salary:'$90K–120K',tags:['AWS','Kubernetes']},
+  {icon:'🌐',title:'Full Stack Developer',company:'Orion Tech',location:'Bangalore',type:'Full-time',salary:'₹16–24 LPA',tags:['Node.js','React']},
+  {icon:'🎨',title:'UI/UX Designer',company:'PixelMind',location:'New York',type:'Full-time',salary:'$75K–95K',tags:['Figma','Research']},
+  {icon:'🔬',title:'Data Scientist',company:'IntelliBase',location:'Tokyo',type:'Full-time',salary:'¥9M–14M',tags:['Python','ML']},
+  {icon:'💳',title:'Backend Engineer',company:'FinFlow',location:'Dubai',type:'Full-time',salary:'AED 20K–28K',tags:['Java','Kafka']},
+  {icon:'📱',title:'Mobile Developer',company:'AppVault',location:'Berlin',type:'Freelance',salary:'€80–110/hr',tags:['React Native']},
+  {icon:'📢',title:'Marketing Intern',company:'BrandPulse',location:'Paris',type:'Internship',salary:'€1,200/mo',tags:['Social','Analytics']},
+  {icon:'🔐',title:'Security Engineer',company:'Aegis Cyber',location:'Sydney',type:'Full-time',salary:'AU$120K–150K',tags:['OWASP','Cloud']},
+  {icon:'📊',title:'Product Manager',company:'Stride Co.',location:'Mumbai',type:'Full-time',salary:'₹20–30 LPA',tags:['Roadmap','Agile']},
+];
+
+let sessionJobs=[]; // Jobs posted this session
+
+function renderCards(){
+  const container=document.getElementById('cards-container');
+  const noRes=document.getElementById('no-res');
+  // Remove existing job cards
+  document.querySelectorAll('.job-card').forEach(c=>c.remove());
+  const allJobs=[...JOBS,...sessionJobs];
+  allJobs.forEach(j=>{
+    const div=document.createElement('div');
+    div.className='job-card';
+    div.dataset.location=j.location;
+    div.dataset.type=j.type;
+    div.dataset.title=j.title.toLowerCase();
+    div.dataset.company=j.company.toLowerCase();
+    div.innerHTML=`
+      <div class="cicon">${j.icon||'💼'}</div>
+      <div class="cbody">
+        <div class="ctitle">${j.title}</div>
+        <div class="ccomp">${j.company}</div>
+        <div class="ctags">
+          <span class="tag tag-red">${j.type}</span>
+          <span class="tag tag-white">📍 ${j.location}</span>
+          ${j.isNew?'<span class="tag" style="background:var(--red);color:#fff;border:none;">NEW</span>':''}
+          ${(j.tags||[]).slice(0,2).map(t=>`<span class="tag tag-white">${t}</span>`).join('')}
+        </div>
+      </div>
+      <div class="cright">
+        <div class="csalary">${j.salary}</div>
+        <div class="cloc">${j.location}</div>
+        <button class="abtn" onclick="event.stopPropagation();showToast('Application sent! We\\'ll be in touch ✓','success')">Apply →</button>
+      </div>`;
+    container.insertBefore(div,noRes);
+  });
+  applyFilter();
+}
+
+function applyFilter(){
+  const loc=document.getElementById('f-loc').value;
+  const kw=(document.getElementById('f-kw').value||'').toLowerCase().trim();
+  const cbs=[...document.querySelectorAll('.tcb')].filter(c=>c.checked).map(c=>c.value);
+  let v=0;
+  document.querySelectorAll('.job-card').forEach(c=>{
+    const ml=loc==='all'||c.dataset.location===loc;
+    const mt=cbs.includes(c.dataset.type);
+    const mk=!kw||c.dataset.title.includes(kw)||c.dataset.company.includes(kw);
+    if(ml&&mt&&mk){c.classList.remove('hidden');v++;}else{c.classList.add('hidden');}
+  });
+  document.getElementById('cnt').textContent=v;
+  document.getElementById('no-res').style.display=v===0?'block':'none';
+}
+
+document.getElementById('f-loc').addEventListener('change',applyFilter);
+document.getElementById('f-kw').addEventListener('input',applyFilter);
+document.querySelectorAll('.tcb').forEach(c=>c.addEventListener('change',applyFilter));
+document.getElementById('reset-btn').addEventListener('click',()=>{document.getElementById('f-loc').value='all';document.getElementById('f-kw').value='';document.querySelectorAll('.tcb').forEach(c=>c.checked=true);applyFilter();});
+
+// ── Post Job ──
+let currentStep=1;
+function goStep(n){
+  document.getElementById('fs'+currentStep).classList.remove('active');
+  ['sd1','sd2','sd3'].forEach((id,i)=>{const d=document.getElementById(id);d.classList.remove('active','done');if(i+1<n)d.classList.add('done');else if(i+1===n)d.classList.add('active');});
+  currentStep=n;document.getElementById('fs'+currentStep).classList.add('active');
+}
+function updatePreview(){
+  const t=document.getElementById('p-title'),c=document.getElementById('p-company'),l=document.getElementById('p-location'),ty=document.getElementById('p-type');
+  if(t)document.getElementById('pv-title').textContent=t.value||'Job Title';
+  if(c)document.getElementById('pv-company').textContent=c.value||'Company Name';
+  if(l)document.getElementById('pv-loc').textContent='📍 '+(l.value||'Location');
+  if(ty)document.getElementById('pv-type').textContent=ty.value||'Full-time';
+}
+function submitJob(){
+  const title=document.getElementById('p-title').value.trim();
+  const company=document.getElementById('p-company').value.trim();
+  const loc=document.getElementById('p-location').value;
+  const type=document.getElementById('p-type').value;
+  const salary=document.getElementById('p-salary').value.trim();
+  const tagsRaw=document.getElementById('p-tags').value;
+  if(!title||!company||!loc||!salary){showToast('Please fill all required fields','info');return;}
+  const newJob={icon:'⚡',title,company,location:loc,type,salary,tags:tagsRaw.split(',').map(t=>t.trim()).filter(Boolean),isNew:true};
+  sessionJobs.push(newJob);
+  renderCards();
+  document.getElementById('post-success').classList.add('show');
+  document.querySelector('.post-wrap').style.display='none';
+}
+function resetPostForm(){
+  document.getElementById('post-success').classList.remove('show');
+  document.querySelector('.post-wrap').style.display='flex';
+  goStep(1);
+  ['p-company','p-title','p-salary','p-tags','p-email'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('p-location').value='';
+  document.getElementById('p-type').value='Full-time';
+  updatePreview();
+}
+
+// ── About tabs ──
+function openTab(id,btn){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');}
+
+// ── Ticker ──
+const roles=['UX Designer · London','Senior Dev · Remote','Data Scientist · Tokyo','PM · New York','DevOps · Berlin','Designer · Paris','React Dev · Bangalore','iOS Dev · Sydney','ML Eng · Dubai','Backend · Mumbai'];
+const ticker=document.getElementById('ticker');
+[...roles,...roles].forEach(r=>{const d=document.createElement('div');d.className='ticker-item';d.innerHTML=`<span class="tdot"></span>${r}`;ticker.appendChild(d);});
+
+// ── Init ──
+renderCards();
+</script>
+</body>
+</html>
